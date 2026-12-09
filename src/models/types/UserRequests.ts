@@ -1,6 +1,6 @@
 type loginRequest = {
     email: string,
-    password: string
+    senha: string
 }
 
 export type{ loginRequest}

@@ -1,10 +1,13 @@
-import {loginRequest} from "../models/types/UserRequests";
+import { PollClient } from "pg"; 
+import { loginRequest } from "../models/types/UserRequests";
 
 export default class UserService {
-       
-    constructor() {}
+    private userRepository: UserRepository;
     
-    async login(request: loginRequest){
+    constructor(client: PollClient) {
+        this.userRepository = new UserRepository(client);
+    }
 
-        }
+    async login(request: loginRequest) {
+    }
 }
