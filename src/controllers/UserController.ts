@@ -1,12 +1,12 @@
 import { loginRequest } from "../models/types/UserRequests";
 import UserService from "../services/UserService";
+import { PoolClient } from "pg";
 
 export default class UserController {
-
     private userService: UserService;
 
-    constructor() {
-        this.userService = new UserService();
+    constructor(client: PoolClient) {
+        this.userService = new UserService(client);
     }
 
     async login(request: Record<string, unknown>): Promise<void> {
@@ -32,6 +32,7 @@ export default class UserController {
             senha: request.senha
         };
 
-        return this.userService.login(requestValidado);
+        const retorno = await this.userService.login(requestValidado);
+        console.log(retorno);
     }
 }

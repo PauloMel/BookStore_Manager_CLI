@@ -1,26 +1,23 @@
 import { Prompt } from "prompt-sync";
 import UserController from "../controllers/UserController";
+import { PoolClient } from "pg";
+import { Menu } from "./Menu";
 
-type MenuAction = () => Promise<void> | void;
-
-type MenuItem = {
-    Label: string;
-    action: MenuAction;
-}    
-
-export default class UserMenu {
-    private itens: Record<string, MenuItem>;
+export default class UserMenu extends Menu {
     private userController: UserController;
+    private usuarioLogado: { id: number, perfil: string } | undefined;
 
-    constructor(private prompt: Prompt){
-        this.userController = new UserController();
-        this.itens = {
-            "0": {Label: "Sair para o Menu Principal", action: () => {console.log("Você escolheu sair...")}},
-            "1": {Label: "Logar no sistema", action: () => this.login()}
-        
+    constructor(prompt: Prompt, client: PoolClient) {
+        const itens = {
+            "0": { label: "Sair para o menu principal", action: () => { console.log("Você escolheu sair"); } },
+            "1": { label: "Logar no sistema", action: () => this.login() },
+            
         }
+        super(prompt, itens, "Menu do Usuário")
+        this.usuarioLogado = undefined;
+        this.userController = new UserController(client);
     }
-    async executor() {
+    async executor(): Promise<void> {
         let escolha: string;
         do {
             console.log("== Menu de Usuário ==");
@@ -36,6 +33,7 @@ export default class UserMenu {
             }
             await itenselecionado.action();
         } while (escolha !== "0");
+        return
     }
 
     private async login(){
